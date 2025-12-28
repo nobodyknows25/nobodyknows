@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BMSIP / Scilab Programs</title>
+    <style>
+        body {
+            font-family: Consolas, monospace;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        h2 {
+            text-align: center;
+        }
+        h3 {
+            margin-top: 30px;
+            color: #333;
+        }
+        pre {
+            background-color: #1e1e1e;
+            color: #dcdcdc;
+            padding: 20px;
+            overflow-x: auto;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>BMSIP / Scilab Laboratory Programs</h2>
+
+<h3>Program 1: Waveform Generator</h3>
+<pre>
+clc;
+clear;
+close;
+
+disp("Program for Waveform Generation");
+opt = 1;
+
+while opt == 1
+    disp("Which waveform do you want to generate?");
+    disp("1.Impulse 2.Step 3.Ramp 4.Exponential");
+    disp("5.Sine 6.Cosine 7.Triangle 8.Sawtooth");
+
+    choice = input("ENTER YOUR CHOICE: ");
+
+    select choice
+    case 1 then
+        n = -20:20;
+        x = zeros(1, length(n));
+        x(find(n == 0)) = 1;
+        plot2d3(n, x);
+        title("UNIT IMPULSE SIGNAL");
+    case 2 then
+        n = -20:20;
+        x = double(n >= 0);
+        plot2d3(n, x);
+        title("UNIT STEP SIGNAL");
+    case 3 then
+        n = -20:20;
+        x = n .* double(n >= 0);
+        plot2d3(n, x);
+        title("RAMP SIGNAL");
+    case 4 then
+        n = -20:20;
+        x = exp(0.2*n) .* double(n >= 0);
+        plot2d3(n, x);
+        title("EXPONENTIAL SIGNAL");
+    case 5 then
+        n = 0:%pi/32:4*%pi;
+        x = sin(n);
+        plot(n, x);
+        title("SINE SIGNAL");
+    case 6 then
+        n = 0:%pi/32:4*%pi;
+        x = cos(n);
+        plot(n, x);
+        title("COSINE SIGNAL");
+    case 7 then
+        n = 0:0.2:20;
+        x = abs(pmodulo(n,4)-2)-1;
+        plot(n, x);
+        title("TRIANGULAR SIGNAL");
+    case 8 then
+        n = 0:0.2:20;
+        x = pmodulo(n,2)-1;
+        plot(n, x);
+        title("SAWTOOTH SIGNAL");
+    else
+        disp("INVALID CHOICE");
+    end
+
+    xlabel("n");
+    ylabel("Amplitude");
+
+    opt = input("Do you want to continue? (Press 1 for YES): ");
+end
+</pre>
+
+<h3>Program 2: ECG Signal with Noise and Filtering</h3>
+<pre>
+clc; clear; close;
+scf(0); clf(0);
+
+x = repmat([0 0 0 .5 .7 .8 .7 .5 0 0 -1 -1.5 1 2 4 6 4 2 1 -1 -2 -4 0 0 0 .2 .4 .8 0],1,5);
+
+subplot(3,2,1); plot(x); title("ecg");
+
+e = rand(1,length(x),"normal");
+subplot(3,2,2); plot(e); title("random noise");
+
+y = x + e;
+subplot(3,2,3); plot(y); title("noisy signal");
+
+y1 = conv(y,ones(1,6)/6,"same");
+subplot(3,2,4); plot(y1); title("filtered output");
+
+y2 = abs(fft(y1));
+subplot(3,2,5); plot(y2); title("y2");
+</pre>
+
+<h3>Program 3: EEG Signal with Noise Removal and FFT</h3>
+<pre>
+clc;
+clear;
+close;
+
+x = repmat([0 0.5 1 0],1,20);
+subplot(3,2,1);
+plot(x);
+xtitle("EEG","Time","Amplitude");
+
+e = rand(x,"normal");
+subplot(3,2,2);
+plot(e);
+xtitle("Random Noise","Time","Amplitude");
+
+y = conv(x,e,"same");
+subplot(3,2,3);
+plot(y);
+xtitle("Noisy Signal","Time","Amplitude");
+
+h = ones(1,26)/26;
+y1 = conv(y,h,"same");
+subplot(3,2,4);
+plot(y1);
+xtitle("Filtered Output","Time","Amplitude");
+
+y2 = abs(fft(y1));
+subplot(3,2,5);
+plot(y2);
+xtitle("FFT of Filtered Signal","Frequency","Magnitude");
+</pre>
+
+<h3>Program 4: Simulated EMG Signal and Power Spectral Density</h3>
+<pre>
+clc; clear; close all;
+
+Fs = 1000;
+T = 4;
+N = Fs*T;
+t = linspace(0,T,N);
+
+x = rand(1,N,"normal");
+x(1:20:N) = x(1:20:N) + rand(1,N/20,"normal")*2;
+
+subplot(2,1,1);
+plot(t,x);
+xtitle("Simulated EMG Signal","Time (s)","Amplitude");
+
+Xf = abs(fft(x)/N).^2;
+f = linspace(0,Fs,N);
+subplot(2,1,2);
+plot(f(1:N/2),Xf(1:N/2));
+xtitle("Power Spectral Density","Frequency (Hz)","Power Density");
+</pre>
+
+<h3>Program 5: Peak Detection in Noisy Biomedical Signal</h3>
+<pre>
+t = 0:1/500:5;
+w = 2*%pi;
+
+e = 1.2*(0.6*sin(w*t) + 0.4*sin(2*w*t) + 0.2*sin(3*w*t) + 0.05*rand(t,"n"));
+
+i = find(e(2:$-1) > 0.9 & e(2:$-1) > e(1:$-2) & e(2:$-1) > e(3:$)) + 1;
+
+T = i + 100;
+P = i - 100;
+T = T(T < 2501);
+P = P(P > 0);
+
+scf(0);
+clf;
+plot(t,e, t(i),e(i),"ro", t(T),e(T),"go", t(P),e(P),"mo");
+drawnow;
+</pre>
+
+<h3>Program 6: RGB Image Channel Separation</h3>
+<pre>
+i = imread("hemanth.jpg");
+
+subplot(3,2,1); imshow(i); xtitle("Original");
+subplot(3,2,2); imshow(i(:,:,1)); xtitle("Red");
+subplot(3,2,3); imshow(i(:,:,2)); xtitle("Green");
+subplot(3,2,4); imshow(i(:,:,3)); xtitle("Blue");
+subplot(3,2,5); imshow(rgb2gray(i)); xtitle("Gray");
+
+cd("C:\\Users\\DELL\\Downloads");
+exec("5a.sci",-1);
+</pre>
+
+<h3>Program 7: Image Complement and Image Arithmetic Operations</h3>
+<pre>
+I = imread("hemanth.jpg");
+
+subplot(2,2,1); imshow(I); xtitle("Color Image");
+subplot(2,2,2); imshow(imcomplement(I)); xtitle("Color Complement");
+G = rgb2gray(I);
+subplot(2,2,3); imshow(G); xtitle("Grayscale");
+subplot(2,2,4); imshow(imcomplement(G)); xtitle("Gray Complement");
+
+a = ones(40,40); b = zeros(40,40);
+c = [a b; b a];
+d = [b b; a a];
+
+A = 10*(c + d);
+M = c .* d;
+S = c + d;
+D = c / 4;
+
+figure;
+subplot(3,2,1); imshow(c); xtitle("C");
+subplot(3,2,2); imshow(d); xtitle("D");
+subplot(3,2,3); imshow(A); xtitle("Addition");
+subplot(3,2,4); imshow(M); xtitle("Multiplication");
+subplot(3,2,5); imshow(S); xtitle("Sum");
+subplot(3,2,6); imshow(D); xtitle("Division");
+</pre>
+
+<h3>Program 8: Histogram Equalization and Histogram Analysis</h3>
+<pre>
+path = "C:\Users\DELL\Downloads\hemanth.jpg";
+img = imread(path);
+g = rgb2gray(img);
+
+m = imhistequal(g);
+
+scf(0); clf();
+
+subplot(3,2,1); imshow(img); title('Original Image');
+subplot(3,2,3); imshow(g); title('Gray Image');
+subplot(3,2,5); [counts, bins] = imhist(g); 
+plot2d3(bins, counts); title('Histogram of Gray Image');
+
+subplot(3,2,4); imshow(m); title('Equalized Image');
+subplot(3,2,6); [counts2, bins2] = imhist(m); 
+plot2d3(bins2, counts2); title('Histogram of Equalized Image');
+</pre>
+
+<pre>
+if ~atomsIsLoaded("IPCV") then
+    if ~atomsIsInstalled("IPCV") then
+        atomsInstall("IPCV");
+    end
+    atomsLoad("IPCV");
+end
+
+i = imread("hemanth.jpg");
+
+subplot(3,2,1); imshow(i); xtitle("Original Image");
+
+r = i(:,:,1);
+subplot(3,2,2); imshow(r); xtitle("Red Component");
+
+g = i(:,:,2);
+subplot(3,2,3); imshow(g); xtitle("Green Component");
+
+b = i(:,:,3);
+subplot(3,2,4); imshow(b); xtitle("Blue Component");
+
+rg = rgb2gray(i);
+subplot(3,2,5); imshow(rg); xtitle("Gray Image");
+</pre>
+
+<h3>Program 9: Bit Plane Slicing of Image</h3>
+<pre>
+clc;
+clear;
+close all;
+
+i = imread('hemath.jpg');
+
+b0 = double(bitget(i,1));
+b1 = double(bitget(i,2));
+b2 = double(bitget(i,3));
+b3 = double(bitget(i,4));
+b4 = double(bitget(i,5));
+b5 = double(bitget(i,6));
+b6 = double(bitget(i,7));
+b7 = double(bitget(i,8));
+
+figure;
+subplot(3,3,1); imshow(i);  title('Original Image');
+subplot(3,3,2); imshow(b0,[]); title('BIT PLANE 0');
+subplot(3,3,3); imshow(b1,[]); title('BIT PLANE 1');
+subplot(3,3,4); imshow(b2,[]); title('BIT PLANE 2');
+subplot(3,3,5); imshow(b3,[]); title('BIT PLANE 3');
+subplot(3,3,6); imshow(b4,[]); title('BIT PLANE 4');
+subplot(3,3,7); imshow(b5,[]); title('BIT PLANE 5');
+subplot(3,3,8); imshow(b6,[]); title('BIT PLANE 6');
+subplot(3,3,9); imshow(b7,[]); title('BIT PLANE 7');
+</pre>
+
+<pre>
+atomsLoad("IPCV");
+
+I = imread("hemanth.jpg");
+
+subplot(3,2,1); imshow(I); xtitle("Original Image");
+
+L = double(I)/255;
+if size(L,'c') == 3 then
+    L = rgb2gray(L);
+end
+
+level = otsuthresh(L);
+
+BW = L > level;
+subplot(3,2,2); imshow(BW); xtitle("Image graythresh");
+
+slice_values = [0.2 0.4 0.6 0.8];
+for k = 1:4
+    slice = slice_values(k) * BW;
+    subplot(3,2,k+2);
+    imshow(slice);
+    xtitle(string(slice_values(k)) + " Slice");
+end
+</pre>
+
+</body>
+</html>
